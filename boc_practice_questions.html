@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BOC Exam Prep Course | BOC Practice Questions</title>
+    <title>Athletic Training BOC Exam Study Guide | BOC Practice Questions</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -174,13 +174,19 @@
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--accent);
+        margin-top: 4px;
       }
       .site-title {
         font-family: var(--font-display);
         font-size: 1.25rem;
         font-weight: 600;
-        margin-top: 2px;
+        margin: 0;
         color: var(--text);
+      }
+      .site-logo {
+        display: block;
+        width: min(220px, 55vw);
+        height: auto;
       }
 
       .container {
@@ -935,7 +941,10 @@
       .site-footer {
         border-top: 1px solid var(--border-soft);
         padding: 18px 20px;
-        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
         color: var(--muted);
         font-size: 0.86rem;
       }
@@ -981,8 +990,8 @@
   <body>
     <header class="site-header">
       <div class="site-header-inner">
-        <div class="eyebrow">Athletic Training · BOC Exam Prep</div>
-        <div class="site-title">BOC Exam Prep Course</div>
+        <div class="site-title">Athletic Training BOC Exam Study Guide</div>
+        <div class="eyebrow">3rd Edition</div>
       </div>
     </header>
 
@@ -1088,6 +1097,7 @@
     </main>
 
     <footer class="site-footer">
+      <img class="site-logo" src="images/HK logo horizontal 4C.png" alt="Human Kinetics" />
       <a class="footer-link" href="BOC%20Copyright%20Page.docx">Copyright Information</a>
     </footer>
 
