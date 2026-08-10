@@ -1304,6 +1304,8 @@
 
       const STORAGE_KEY_ATTEMPTS = "quiz_attempts_v1";
       const STORAGE_KEY_PROGRESS = "practice_test_2_progress_v1";
+      const STORAGE_KEY_QUESTION_ORDER = "practice_test_2_order_v1";
+      const STORAGE_KEY_OPTION_ORDERS = "practice_test_2_option_orders_v1";
 
       function loadJSON(key, fallback) {
         try {
@@ -1341,12 +1343,32 @@
         clearJSON(STORAGE_KEY_PROGRESS);
       }
 
+      function loadQuestionOrder() {
+        const order = loadJSON(STORAGE_KEY_QUESTION_ORDER, []);
+        return Array.isArray(order) ? order : [];
+      }
+
+      function saveQuestionOrder(order) {
+        saveJSON(STORAGE_KEY_QUESTION_ORDER, order);
+      }
+
+      function loadOptionOrders() {
+        const orders = loadJSON(STORAGE_KEY_OPTION_ORDERS, {});
+        return orders && !Array.isArray(orders) ? orders : {};
+      }
+
+      function saveOptionOrders(orders) {
+        saveJSON(STORAGE_KEY_OPTION_ORDERS, orders);
+      }
+
       const state = {
         mode: "filtered",
         queue: [],
         currentQuestion: null,
         questionStartTs: null,
         attempts: loadAttempts(),
+        lastQuestionOrder: loadQuestionOrder(),
+        optionOrders: loadOptionOrders(),
         testlet: null,
       };
 
@@ -1441,9 +1463,15 @@
       }
 
       function limitQueue(ids) {
-        const ordered = ids.slice();
         const limit = getQuestionLimit();
-        return ordered.slice(0, Math.min(limit, ordered.length));
+        const randomized = shuffle(ids);
+        const limited = randomized.slice(0, Math.min(limit, randomized.length));
+        if (limited.length > 1 && sameOrder(limited, state.lastQuestionOrder)) {
+          [limited[0], limited[1]] = [limited[1], limited[0]];
+        }
+        state.lastQuestionOrder = limited.slice();
+        saveQuestionOrder(state.lastQuestionOrder);
+        return limited;
       }
       function updateStudySetNote(availableCount, finalCount, modeLabel) {
         const requestedCount = getQuestionLimit();
@@ -1992,7 +2020,7 @@
         wrap.className = "answers";
         wrap.setAttribute("role", "group");
         wrap.setAttribute("aria-label", "Answer choices");
-        q.choices.forEach((choice, idx) => {
+        shuffledChoiceEntries(q).forEach(({ value: choice, originalIndex: idx }) => {
           const div = document.createElement("label");
           div.className = "answer";
           appendChoiceContent(div, "radio", "mc", idx, choice);
@@ -2022,7 +2050,7 @@
         wrap.className = "answers";
         wrap.setAttribute("role", "group");
         wrap.setAttribute("aria-label", "Answer choices");
-        q.choices.forEach((choice, idx) => {
+        shuffledChoiceEntries(q).forEach(({ value: choice, originalIndex: idx }) => {
           const div = document.createElement("label");
           div.className = "answer";
           appendChoiceContent(div, "checkbox", null, idx, choice);
@@ -2055,7 +2083,7 @@
 
         if (matching.table && Array.isArray(matching.zones) && matching.zones.length) {
           const selections = new Map();
-          const options = shuffle(Array.isArray(matching.options) ? matching.options : Array.from(new Set(matching.zones.map((z) => z.accept))));
+          const options = shuffleForQuestion(Array.isArray(matching.options) ? matching.options : Array.from(new Set(matching.zones.map((z) => z.accept))), `${q.id}:matching-options`);
 
           const table = document.createElement("table");
           table.className = "dd-table";
@@ -2125,7 +2153,7 @@
         }
 
         const pairs = Array.isArray(matching.pairs) ? matching.pairs : [];
-        const options = shuffle(Array.isArray(matching.options) && matching.options.length ? matching.options : Array.from(new Set(pairs.map((pair) => pair.right))));
+        const options = shuffleForQuestion(Array.isArray(matching.options) && matching.options.length ? matching.options : Array.from(new Set(pairs.map((pair) => pair.right))), `${q.id}:matching-options`);
 
         if (!pairs.length || !options.length) {
           renderManualSetupNotice(q, "This matching question is missing its answer pairs or dropdown options.");
@@ -2245,7 +2273,7 @@
         }
 
         // Randomize the token order shown to the learner
-        const shuffledTokens = shuffle(tokens);
+        const shuffledTokens = shuffleForQuestion(tokens, `${q.id}:drag-options`);
         shuffledTokens.forEach((token) => bank.appendChild(makeToken(token)));
 
         const renderImageBetween = q.dd && q.dd.imagePlacement === "between";
@@ -2741,7 +2769,7 @@
           wrap.setAttribute("role", "group");
           wrap.setAttribute("aria-label", "Answer choices");
 
-          sq.choices.forEach((choice, idx) => {
+          shuffledChoiceEntries(sq).forEach(({ value: choice, originalIndex: idx }) => {
             const div = document.createElement("label");
             div.className = "answer";
             appendChoiceContent(div, "radio", `ft_mc_${index}`, idx, choice);
@@ -2772,7 +2800,7 @@
           wrap.setAttribute("role", "group");
           wrap.setAttribute("aria-label", "Answer choices");
 
-          sq.choices.forEach((choice, idx) => {
+          shuffledChoiceEntries(sq).forEach(({ value: choice, originalIndex: idx }) => {
             const div = document.createElement("label");
             div.className = "answer";
             appendChoiceContent(div, "checkbox", null, idx, choice);
@@ -2941,6 +2969,29 @@
           [copy[i], copy[j]] = [copy[j], copy[i]];
         }
         return copy;
+      }
+
+      function sameOrder(a, b) {
+        return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((value, index) => value === b[index]);
+      }
+
+      function shuffleForQuestion(items, orderKey) {
+        const indexed = items.map((value, originalIndex) => ({ value, originalIndex }));
+        const shuffled = shuffle(indexed);
+        const previous = state.optionOrders[orderKey];
+        const nextOrder = shuffled.map((item) => item.originalIndex);
+        if (nextOrder.length > 1 && sameOrder(nextOrder, previous)) {
+          [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+          [nextOrder[0], nextOrder[1]] = [nextOrder[1], nextOrder[0]];
+        }
+        state.optionOrders[orderKey] = nextOrder;
+        saveOptionOrders(state.optionOrders);
+        return shuffled.map((item) => item.value);
+      }
+
+      function shuffledChoiceEntries(q) {
+        const entries = q.choices.map((value, originalIndex) => ({ value, originalIndex }));
+        return shuffleForQuestion(entries, `${q.id}:choices`);
       }
 
       function escapeHtml(str) {
