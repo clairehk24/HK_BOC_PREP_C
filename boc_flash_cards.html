@@ -707,7 +707,7 @@
     </main>
 
     <footer class="site-footer">
-      <a class="footer-link" href="copyright.html">Copyright Information</a>
+      <a class="footer-link" href="BOC%20Copyright%20Page.docx">Copyright Information</a>
     </footer>
 
     <script>
@@ -750,12 +750,14 @@
         function normalizeCard(card, index) {
           const front = typeof card.front === "string" ? card.front.trim() : "";
           const back = typeof card.back === "string" ? card.back.trim() : "";
+          const backMarkup = typeof card.back_markup === "string" ? card.back_markup : "";
           if (!front || !back) return null;
 
           return {
             id: typeof card.id === "string" && card.id.trim() ? card.id.trim() : `flashcard-${index + 1}`,
             front,
             back,
+            backMarkup,
           };
         }
 
@@ -908,6 +910,27 @@
           });
         }
 
+        function renderFormattedCardText(target, markup) {
+          target.replaceChildren();
+          const parts = String(markup).split(/(\*\*[^*]+\*\*|\*[^*]+\*|\n)/g);
+          parts.forEach((part) => {
+            if (!part) return;
+            if (part === "\n") {
+              target.appendChild(document.createElement("br"));
+            } else if (part.startsWith("**") && part.endsWith("**")) {
+              const strong = document.createElement("strong");
+              strong.textContent = part.slice(2, -2);
+              target.appendChild(strong);
+            } else if (part.startsWith("*") && part.endsWith("*")) {
+              const emphasis = document.createElement("em");
+              emphasis.textContent = part.slice(1, -1);
+              target.appendChild(emphasis);
+            } else {
+              target.appendChild(document.createTextNode(part));
+            }
+          });
+        }
+
         function renderCard() {
           const deck = getActiveDeck();
           ensureValidIndex();
@@ -925,7 +948,8 @@
           const card = deck[currentIndex];
           elProgress.textContent = `${currentIndex + 1} / ${deck.length}`;
           elMetaBadge.textContent = showingBack ? "Back" : "Front";
-          elCardText.textContent = showingBack ? card.back : card.front;
+          if (showingBack && card.backMarkup) renderFormattedCardText(elCardText, card.backMarkup);
+          else elCardText.textContent = showingBack ? card.back : card.front;
           if (elCardHint) {
             elCardHint.textContent = showingBack ? "Click the card to return to the term." : "Click the card to view the definition.";
           }

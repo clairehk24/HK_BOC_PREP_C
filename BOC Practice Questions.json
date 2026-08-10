@@ -3752,10 +3752,6 @@
           },
           "dd": {
             "tokens": [
-              "Biceps brachii",
-              "Pronator teres",
-              "Supinator",
-              "Pronator quadratus",
               "Lumbricales (2nd to 4th)",
               "Flexor digiti minimi (5th)",
               "Extensor indicis (2nd)",
@@ -4361,7 +4357,7 @@
           "prompt": "Read the patient history. Which of the following are some concussion-related symptoms asked of the patient during head injury assessment? Choose all that apply.",
           "rationale": "",
           "choices": ["Balance problems", "Dizziness", "Blurred vision", "Fatigue or low energy", "Confusion", "Headache", "Difficulty in remembering", "Difficulty in focusing"],
-          "answer": [0, 1, 2, 3, 4, 6, 7],
+          "answer": [0, 1, 2, 3, 4, 5, 6, 7],
           "supporting_text": "The history reveals the following:\n\n  - The patient was doing heading drills for about 20 minutes.\n  - The patient\u2019s head collided with another player on the right side of his head, and he has consistent throbbing pain.\n  - His pain level is 8 on a 10-point scale.\n  - His neck feels stiff, but he has no pain or numbness anywhere else.\n  - The patient takes Adderall for ADHD.",
           "context_title": "Patient History"
         },

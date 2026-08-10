@@ -1088,7 +1088,7 @@
     </main>
 
     <footer class="site-footer">
-      <a class="footer-link" href="copyright.html">Copyright Information</a>
+      <a class="footer-link" href="BOC%20Copyright%20Page.docx">Copyright Information</a>
     </footer>
 
 <script>
@@ -2104,7 +2104,7 @@
 
         if (matching.table && Array.isArray(matching.zones) && matching.zones.length) {
           const selections = new Map();
-          const options = Array.isArray(matching.options) ? matching.options.slice() : Array.from(new Set(matching.zones.map((z) => z.accept)));
+          const options = shuffle(Array.isArray(matching.options) ? matching.options : Array.from(new Set(matching.zones.map((z) => z.accept))));
 
           const table = document.createElement("table");
           table.className = "dd-table";
@@ -2174,7 +2174,7 @@
         }
 
         const pairs = Array.isArray(matching.pairs) ? matching.pairs : [];
-        const options = Array.from(new Set(pairs.map((pair) => pair.right)));
+        const options = shuffle(Array.from(new Set(pairs.map((pair) => pair.right))));
         const selections = new Map();
         const list = document.createElement("div");
         list.className = "matching-list";
@@ -2664,8 +2664,18 @@
       }
 
       function shuffle(arr) {
-        // Return array in order (not randomized) for review mode
-        return arr.slice();
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+
+        // Avoid occasionally presenting the original sequential order after shuffling.
+        if (copy.length > 1 && copy.every((value, index) => value === arr[index])) {
+          const swapIndex = copy.findIndex((value) => value !== copy[0]);
+          if (swapIndex > 0) [copy[0], copy[swapIndex]] = [copy[swapIndex], copy[0]];
+        }
+        return copy;
       }
 
       function escapeHtml(str) {

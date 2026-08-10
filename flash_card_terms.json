@@ -11,7 +11,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "acceleration phase",
-    "back": "That portion of the swing in which momentum is increased and the non-weight-bearing limb has propulsion forward. Also known as early swing."
+    "back": "That portion of the swing in which momentum is increased and the non-weight-bearing limb has propulsion forward. Also known as early swing.",
+    "back_markup": "That portion of the swing in which momentum is increased and the non-weight-bearing limb has propulsion forward. Also known as *early swing.*"
   },
   {
     "id": "glossary-003-achondroplasia",
@@ -39,7 +40,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "adhesive capsulitis",
-    "back": "A condition that generally occurs in the glenohumeral joint. Inflammation within the joint’s capsule causes capsular wall thickening and adherence. Loss of motion in the joint results. Also known as frozen shoulder."
+    "back": "A condition that generally occurs in the glenohumeral joint. Inflammation within the joint’s capsule causes capsular wall thickening and adherence. Loss of motion in the joint results. Also known as frozen shoulder.",
+    "back_markup": "A condition that generally occurs in the glenohumeral joint. Inflammation within the joint’s capsule causes capsular wall thickening and adherence. Loss of motion in the joint results. Also known as *frozen shoulder.*"
   },
   {
     "id": "glossary-007-afferent-muscle-nerve-fiber",
@@ -81,7 +83,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "AMBRI",
-    "back": "Atraumatic, multidirectional, bilateral, rehabilitation effective, inferior capsular shift required. A condition of nontraumatic shoulder instability that is multidirectional but usually responds well to the conservative treatment of rehabilitation."
+    "back": "Atraumatic, multidirectional, bilateral, rehabilitation effective, inferior capsular shift required. A condition of nontraumatic shoulder instability that is multidirectional but usually responds well to the conservative treatment of rehabilitation.",
+    "back_markup": "**A**traumatic, **m**ultidirectional, **b**ilateral, **r**ehabilitation effective, **i**nferior capsular shift required. A condition of nontraumatic shoulder instability that is multidirectional but usually responds well to the conservative treatment of rehabilitation."
   },
   {
     "id": "glossary-013-amortization-phase",
@@ -186,7 +189,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "baseball finger",
-    "back": "The colloquial term for an avulsion of the extensor digitorum tendon from the distal phalanx of the finger; also known as mallet finger."
+    "back": "The colloquial term for an avulsion of the extensor digitorum tendon from the distal phalanx of the finger; also known as mallet finger.",
+    "back_markup": "The colloquial term for an avulsion of the extensor digitorum tendon from the distal phalanx of the finger; also known as *mallet finger.*"
   },
   {
     "id": "glossary-028-bennett-s-fracture",
@@ -319,14 +323,16 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "concave-on-convex rule",
-    "back": "Roll and slide occur in the same direction when a concave surface moves on a convex surface. Also called the concave–convex rule."
+    "back": "Roll and slide occur in the same direction when a concave surface moves on a convex surface. Also called the concave–convex rule.",
+    "back_markup": "Roll and slide occur in the same direction when a concave surface moves on a convex surface. Also called the *concave–convex rule.*"
   },
   {
     "id": "glossary-047-convex-on-concave-rule",
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "convex-on-concave rule",
-    "back": "Roll and slide occur in opposite directions when a convex surface moves on a concave surface. Also called the convex–concave rule."
+    "back": "Roll and slide occur in opposite directions when a convex surface moves on a concave surface. Also called the convex–concave rule.",
+    "back_markup": "Roll and slide occur in opposite directions when a convex surface moves on a concave surface. Also called the *convex–concave rule.*"
   },
   {
     "id": "glossary-048-counternutation",
@@ -445,7 +451,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "epicondylopathy",
-    "back": "An overuse injury to the tendinous attachments of the flexor/pronator group at the medial epicondyle or the extensor/supinator group at the lateral epicondyle. Also referred to as tennis elbow when it occurs on the lateral epicondyle and as golfer’s elbow when it occurs on the medial epicondyle."
+    "back": "An overuse injury to the tendinous attachments of the flexor/pronator group at the medial epicondyle or the extensor/supinator group at the lateral epicondyle. Also referred to as tennis elbow when it occurs on the lateral epicondyle and as golfer’s elbow when it occurs on the medial epicondyle.",
+    "back_markup": "An overuse injury to the tendinous attachments of the flexor/pronator group at the medial epicondyle or the extensor/supinator group at the lateral epicondyle. Also referred to as *tennis elbow* when it occurs on the lateral epicondyle and as *golfer’s elbow* when it occurs on the medial epicondyle."
   },
   {
     "id": "glossary-065-epicondylitis",
@@ -459,7 +466,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "epinephrine",
-    "back": "A hormone. Also called adrenaline. A potent stimulator of the sympathetic nervous system. It is also a powerful vasopressor, increasing blood pressure, stimulating the heart muscle, accelerating the heart rate, and increasing cardiac output. It also increases metabolic activities such as glycogenolysis and glucose release."
+    "back": "A hormone. Also called adrenaline. A potent stimulator of the sympathetic nervous system. It is also a powerful vasopressor, increasing blood pressure, stimulating the heart muscle, accelerating the heart rate, and increasing cardiac output. It also increases metabolic activities such as glycogenolysis and glucose release.",
+    "back_markup": "A hormone. Also called *adrenaline.* A potent stimulator of the sympathetic nervous system. It is also a powerful vasopressor, increasing blood pressure, stimulating the heart muscle, accelerating the heart rate, and increasing cardiac output. It also increases metabolic activities such as glycogenolysis and glucose release."
   },
   {
     "id": "glossary-067-epiphysiolysis",
@@ -557,14 +565,16 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "genu valgus",
-    "back": "Knee alignment in which the knees are angled toward each other. Also called genu valgum."
+    "back": "Knee alignment in which the knees are angled toward each other. Also called genu valgum.",
+    "back_markup": "Knee alignment in which the knees are angled toward each other. Also called *genu valgum.*"
   },
   {
     "id": "glossary-081-genu-varum",
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "genu varum",
-    "back": "Knee alignment in which the knees are bowed outward. Also called genu varus."
+    "back": "Knee alignment in which the knees are bowed outward. Also called genu varus.",
+    "back_markup": "Knee alignment in which the knees are bowed outward. Also called *genu varus.*"
   },
   {
     "id": "glossary-082-glasgow-coma-scale",
@@ -599,7 +609,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "hallux valgus",
-    "back": "A condition also known as a bunion. Present when the first metatarsophalangeal joint is greater than 10° in valgus, so that the first toe points laterally toward the other toes."
+    "back": "A condition also known as a bunion. Present when the first metatarsophalangeal joint is greater than 10° in valgus, so that the first toe points laterally toward the other toes.",
+    "back_markup": "A condition also known as a *bunion.* Present when the first metatarsophalangeal joint is greater than 10° in valgus, so that the first toe points laterally toward the other toes."
   },
   {
     "id": "glossary-087-hammertoe",
@@ -613,14 +624,16 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "heel-off",
-    "back": "The portion of the stance phase of the gait cycle in which the weight begins to transfer to the front of the foot and the heel is lifted off the floor. Also known as the terminal stance."
+    "back": "The portion of the stance phase of the gait cycle in which the weight begins to transfer to the front of the foot and the heel is lifted off the floor. Also known as the terminal stance.",
+    "back_markup": "The portion of the stance phase of the gait cycle in which the weight begins to transfer to the front of the foot and the heel is lifted off the floor. Also known as the *terminal stance.*"
   },
   {
     "id": "glossary-089-heel-strike",
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "heel strike",
-    "back": "The portion of the stance phase of the gait cycle in which the heel first comes in contact with the floor. Also known as initial contact."
+    "back": "The portion of the stance phase of the gait cycle in which the heel first comes in contact with the floor. Also known as initial contact.",
+    "back_markup": "The portion of the stance phase of the gait cycle in which the heel first comes in contact with the floor. Also known as *initial contact.*"
   },
   {
     "id": "glossary-090-hematochezia",
@@ -641,7 +654,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "heterotopic ossification",
-    "back": "A benign process characterized by heterotopic ossification, or bone formation, within large muscles."
+    "back": "A benign process characterized by heterotopic ossification, or bone formation, within large muscles.",
+    "back_markup": "**A** benign process characterized by heterotopic ossification, or bone formation, within large muscles."
   },
   {
     "id": "glossary-093-histamine",
@@ -753,14 +767,16 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "mallet deformity",
-    "back": "Avulsion of the extensor digitorum longus from the distal phalanx. Also known as baseball finger."
+    "back": "Avulsion of the extensor digitorum longus from the distal phalanx. Also known as baseball finger.",
+    "back_markup": "Avulsion of the extensor digitorum longus from the distal phalanx. Also known as *baseball finger.*"
   },
   {
     "id": "glossary-109-mast-cells",
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "mast cells",
-    "back": "Connective-tissue cells. Also referred to as mastocytes and labrocytes. They store and produce various mediators of inflammation. Through their release of histamine, enzymes, and other mediators, mast cells cause increased local blood flow, attract immune cells, stimulate cell production of fibroblasts and endothelial cells, and promote and control remodeling of the extracellular matrix."
+    "back": "Connective-tissue cells. Also referred to as mastocytes and labrocytes. They store and produce various mediators of inflammation. Through their release of histamine, enzymes, and other mediators, mast cells cause increased local blood flow, attract immune cells, stimulate cell production of fibroblasts and endothelial cells, and promote and control remodeling of the extracellular matrix.",
+    "back_markup": "\nConnective-tissue cells. Also referred to as *mastocytes and labrocytes.* They store and produce various mediators of inflammation. Through their release of histamine, enzymes, and other mediators, mast cells cause increased local blood flow, attract immune cells, stimulate cell production of fibroblasts and endothelial cells, and promote and control remodeling of the extracellular matrix."
   },
   {
     "id": "glossary-110-meissner-s-corpuscles",
@@ -774,7 +790,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "midstance",
-    "back": "The portion of the stance phase of the gait cycle in which the foot is directly under the body’s weight and the entire foot is in contact with the floor. Also known as single-leg support."
+    "back": "The portion of the stance phase of the gait cycle in which the foot is directly under the body’s weight and the entire foot is in contact with the floor. Also known as single-leg support.",
+    "back_markup": "The portion of the stance phase of the gait cycle in which the foot is directly under the body’s weight and the entire foot is in contact with the floor. Also known as *single-leg support.*"
   },
   {
     "id": "glossary-112-midswing",
@@ -844,7 +861,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "osteoarthritis",
-    "back": "A condition caused by wearing and thinning of articular cartilage in a joint, eventually producing degeneration of the joint’s articular surface. Also known as degenerative joint disease (DJD)."
+    "back": "A condition caused by wearing and thinning of articular cartilage in a joint, eventually producing degeneration of the joint’s articular surface. Also known as degenerative joint disease (DJD).",
+    "back_markup": "A condition caused by wearing and thinning of articular cartilage in a joint, eventually producing degeneration of the joint’s articular surface. Also known as *degenerative joint disease (DJD).*"
   },
   {
     "id": "glossary-122-osteoblasts",
@@ -991,7 +1009,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "Ruffini nerve endings",
-    "back": "These afferent receptors are in the joint capsule on the flexion side of the joint. They slowly adapt and respond more to loads on the connective tissue in which they are contained than to the displacement of that connective tissue. These receptors are stimulated by extreme joint motion when the capsule is stressed in extension with rotation."
+    "back": "These afferent receptors are in the joint capsule on the flexion side of the joint. They slowly adapt and respond more to loads on the connective tissue in which they are contained than to the displacement of that connective tissue. These receptors are stimulated by extreme joint motion when the capsule is stressed in extension with rotation.",
+    "back_markup": "\nThese afferent receptors are in the joint capsule on the flexion side of the joint. They slowly adapt and respond more to loads on the connective tissue in which they are contained than to the displacement of that connective tissue. These receptors are stimulated by extreme joint motion when the capsule is stressed in extension with rotation."
   },
   {
     "id": "glossary-143-russel-s-sign",
@@ -1054,7 +1073,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "SLAP lesion",
-    "back": "Superior labrum tear, anterior and posterior in location. A tear in the labrum appears superiorly either on the posterior or anterior glenoid."
+    "back": "Superior labrum tear, anterior and posterior in location. A tear in the labrum appears superiorly either on the posterior or anterior glenoid.",
+    "back_markup": "**S**uperior **l**abrum tear, **a**nterior and **p**osterior in location. A tear in the labrum appears superiorly either on the posterior or anterior glenoid."
   },
   {
     "id": "glossary-152-smith-s-fracture",
@@ -1082,7 +1102,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "stance phase",
-    "back": "The portion of the gait cycle during which the foot is in contact with the floor and the extremity is bearing partial or total body weight. In running, sometimes called the support phase."
+    "back": "The portion of the gait cycle during which the foot is in contact with the floor and the extremity is bearing partial or total body weight. In running, sometimes called the support phase.",
+    "back_markup": "The portion of the gait cycle during which the foot is in contact with the floor and the extremity is bearing partial or total body weight. In running, sometimes called the *support phase.*"
   },
   {
     "id": "glossary-156-standard-of-care",
@@ -1131,7 +1152,8 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "swing-through",
-    "back": "The middle of the swing phase. Also called mid-swing."
+    "back": "The middle of the swing phase. Also called mid-swing.",
+    "back_markup": "The middle of the swing phase. Also called *mid-swing.*"
   },
   {
     "id": "glossary-163-swing-through-gait",
@@ -1201,14 +1223,16 @@
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "toe-off",
-    "back": "The portion of the gait cycle during which the foot comes off the floor and the swing phase begins. Also called push-off or preswing."
+    "back": "The portion of the gait cycle during which the foot comes off the floor and the swing phase begins. Also called push-off or preswing.",
+    "back_markup": "The portion of the gait cycle during which the foot comes off the floor and the swing phase begins. Also called push-off or *preswing.*"
   },
   {
     "id": "glossary-173-tubs",
     "chapter": 0,
     "category": "Glossary Terms",
     "front": "TUBS",
-    "back": "Traumatic, unilateral, Bankart lesion, surgery required. A traumatic shoulder injury involving a tear of the anterior capsulolabral complex and requiring surgical repair."
+    "back": "Traumatic, unilateral, Bankart lesion, surgery required. A traumatic shoulder injury involving a tear of the anterior capsulolabral complex and requiring surgical repair.",
+    "back_markup": "**T**raumatic, **u**nilateral, **B**ankart lesion, **s**urgery required. A traumatic shoulder injury involving a tear of the anterior capsulolabral complex and requiring surgical repair."
   },
   {
     "id": "glossary-174-upper-motor-neuron-signs",

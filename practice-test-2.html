@@ -1235,7 +1235,7 @@
     </main>
 
     <footer class="site-footer">
-      <a class="footer-link" href="copyright.html">Copyright Information</a>
+      <a class="footer-link" href="BOC%20Copyright%20Page.docx">Copyright Information</a>
     </footer>
 
     <script>
@@ -2055,7 +2055,7 @@
 
         if (matching.table && Array.isArray(matching.zones) && matching.zones.length) {
           const selections = new Map();
-          const options = Array.isArray(matching.options) ? matching.options.slice() : Array.from(new Set(matching.zones.map((z) => z.accept)));
+          const options = shuffle(Array.isArray(matching.options) ? matching.options : Array.from(new Set(matching.zones.map((z) => z.accept))));
 
           const table = document.createElement("table");
           table.className = "dd-table";
@@ -2125,7 +2125,7 @@
         }
 
         const pairs = Array.isArray(matching.pairs) ? matching.pairs : [];
-        const options = Array.isArray(matching.options) && matching.options.length ? matching.options.slice() : Array.from(new Set(pairs.map((pair) => pair.right)));
+        const options = shuffle(Array.isArray(matching.options) && matching.options.length ? matching.options : Array.from(new Set(pairs.map((pair) => pair.right))));
 
         if (!pairs.length || !options.length) {
           renderManualSetupNotice(q, "This matching question is missing its answer pairs or dropdown options.");
@@ -2218,23 +2218,26 @@
         const bank = document.createElement("div");
         bank.className = "dd-bank";
         const placements = new Map();
-        let selectedDragToken = "";
+        const slotsByLabel = new Map();
+        const tokens = q.dd.tokens.map((text, index) => ({ id: String(index), text }));
+        const tokenById = new Map(tokens.map((token) => [token.id, token]));
+        let selectedDragTokenId = "";
 
-        function makeToken(text) {
+        function makeToken(token) {
           const t = document.createElement("div");
           t.className = "token";
-          t.textContent = text;
+          t.textContent = token.text;
           t.draggable = true;
           t.tabIndex = 0;
           t.setAttribute("role", "button");
-          t.setAttribute("aria-label", `Select ${text} for drag and drop`);
+          t.setAttribute("aria-label", `Select ${token.text} for drag and drop`);
           t.addEventListener("dragstart", (e) => {
-            e.dataTransfer.setData("text/plain", text);
+            e.dataTransfer.setData("text/plain", token.id);
           });
           t.addEventListener("keydown", (e) => {
             if (e.key !== "Enter" && e.key !== " ") return;
             e.preventDefault();
-            selectedDragToken = text;
+            selectedDragTokenId = token.id;
             bank.querySelectorAll(".token").forEach((tokenEl) => tokenEl.classList.remove("selected-token"));
             t.classList.add("selected-token");
           });
@@ -2242,7 +2245,7 @@
         }
 
         // Randomize the token order shown to the learner
-        const shuffledTokens = shuffle(q.dd.tokens);
+        const shuffledTokens = shuffle(tokens);
         shuffledTokens.forEach((token) => bank.appendChild(makeToken(token)));
 
         const renderImageBetween = q.dd && q.dd.imagePlacement === "between";
@@ -2259,6 +2262,21 @@
           zonesWrap.style.gridTemplateRows = `repeat(${rowCount}, auto)`;
         }
 
+        function updateSlot(zoneLabel) {
+          const slot = slotsByLabel.get(zoneLabel);
+          if (!slot) return;
+          const token = tokenById.get(placements.get(zoneLabel));
+          if (token) {
+            slot.textContent = token.text;
+            slot.style.color = "var(--primary)";
+            slot.setAttribute("aria-label", `${zoneLabel}: ${token.text} placed. Press Delete to clear.`);
+          } else {
+            slot.textContent = "Drop here";
+            slot.style.color = "var(--muted)";
+            slot.setAttribute("aria-label", `${zoneLabel}: drop slot. Press Enter or Space to place the selected item. Press Delete to clear.`);
+          }
+        }
+
         q.dd.zones.forEach((z) => {
           const zone = document.createElement("div");
           zone.className = "zone";
@@ -2269,10 +2287,10 @@
 
           const slot = document.createElement("div");
           slot.className = "slot";
-          slot.textContent = "Drop here";
           slot.tabIndex = 0;
           slot.setAttribute("role", "button");
-          slot.setAttribute("aria-label", `${z.label}: drop slot. Press Enter or Space to place the selected item. Press Delete to clear.`);
+          slotsByLabel.set(z.label, slot);
+          updateSlot(z.label);
 
           slot.addEventListener("dragover", (e) => {
             e.preventDefault();
@@ -2283,27 +2301,24 @@
             slot.classList.remove("over");
           });
 
-          function placeTokenInSlot(tokenText) {
-            if (!tokenText) return;
+          function placeTokenInSlot(tokenId) {
+            if (!tokenById.has(tokenId)) return;
 
             // Remove token from any other zone first
-            for (const [zoneLabel, placedToken] of placements.entries()) {
-              if (placedToken === tokenText) {
+            for (const [zoneLabel, placedTokenId] of placements.entries()) {
+              if (placedTokenId === tokenId) {
                 placements.delete(zoneLabel);
+                updateSlot(zoneLabel);
               }
             }
 
-            placements.set(z.label, tokenText);
-            slot.textContent = tokenText;
-            slot.style.color = "var(--primary)";
-            slot.setAttribute("aria-label", `${z.label}: ${tokenText} placed. Press Delete to clear.`);
+            placements.set(z.label, tokenId);
+            updateSlot(z.label);
           }
 
           function clearSlot() {
             placements.delete(z.label);
-            slot.textContent = "Drop here";
-            slot.style.color = "var(--muted)";
-            slot.setAttribute("aria-label", `${z.label}: drop slot. Press Enter or Space to place the selected item. Press Delete to clear.`);
+            updateSlot(z.label);
           }
 
           slot.addEventListener("drop", (e) => {
@@ -2322,7 +2337,7 @@
             }
             if (e.key !== "Enter" && e.key !== " ") return;
             e.preventDefault();
-            placeTokenInSlot(selectedDragToken);
+            placeTokenInSlot(selectedDragTokenId);
           });
 
           zone.appendChild(left);
@@ -2338,10 +2353,11 @@
         btn.className = "primary";
         btn.textContent = "Submit";
         btn.addEventListener("click", () => {
-          const missing = q.dd.zones.some((z) => !placements.get(z.label));
+          const missing = q.dd.zones.some((z) => !placements.has(z.label));
           if (missing) return;
 
-          const score01 = scoreDragDrop(placements, q.dd.zones);
+          const placementText = new Map(Array.from(placements, ([label, tokenId]) => [label, tokenById.get(tokenId).text]));
+          const score01 = scoreDragDrop(placementText, q.dd.zones);
           if (onSubmit) onSubmit(score01);
           else {
             recordAttempt(q.id, score01, computeQuestionTimeMs());

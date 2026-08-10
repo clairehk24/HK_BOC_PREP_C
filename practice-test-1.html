@@ -1242,7 +1242,7 @@
     </main>
 
     <footer class="site-footer">
-      <a class="footer-link" href="copyright.html">Copyright Information</a>
+      <a class="footer-link" href="BOC%20Copyright%20Page.docx">Copyright Information</a>
     </footer>
 
     <script>
@@ -2020,7 +2020,7 @@
 
         if (matching.table && Array.isArray(matching.zones) && matching.zones.length) {
           const selections = new Map();
-          const options = Array.isArray(matching.options) ? matching.options.slice() : Array.from(new Set(matching.zones.map((z) => z.accept)));
+          const options = shuffle(Array.isArray(matching.options) ? matching.options : Array.from(new Set(matching.zones.map((z) => z.accept))));
 
           const table = document.createElement("table");
           table.className = "dd-table";
@@ -2090,7 +2090,7 @@
         }
 
         const pairs = Array.isArray(matching.pairs) ? matching.pairs : [];
-        const options = Array.isArray(matching.options) && matching.options.length ? matching.options.slice() : Array.from(new Set(pairs.map((pair) => pair.right)));
+        const options = shuffle(Array.isArray(matching.options) && matching.options.length ? matching.options : Array.from(new Set(pairs.map((pair) => pair.right))));
 
         if (!pairs.length || !options.length) {
           const warn = document.createElement("div");

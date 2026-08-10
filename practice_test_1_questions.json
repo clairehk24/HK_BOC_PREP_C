@@ -547,7 +547,7 @@
     {
       "id": "pt1_q053",
       "type": "mc",
-      "prompt": "For which nerve pathology does the photograph demonstrate the active upper-limb tension test?\\",
+      "prompt": "For which nerve pathology does the photograph demonstrate the active upper-limb tension test?",
       "rationale": "",
       "image": {
         "id": "701325",
