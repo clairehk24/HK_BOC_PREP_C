@@ -91,7 +91,7 @@ Keep every `id` unique and stable. Changing an ID makes the browser treat the ca
 
 ### Practice questions and practice tests
 
-The question pages support randomized study sets, randomized option order, answer feedback, rationales, a wrong-answer stack, attempt history, and a stopwatch. The BOC practice-question page also filters questions by Domain 1 through Domain 5. The two practice tests omit domain filtering.
+The question pages support randomized study sets, randomized option order, answer feedback, rationales, a wrong-answer stack, attempt history, and a stopwatch. Practice Tests 1 and 2 show current-session results after the final item, including correct and incorrect counts and the overall percentage. The BOC practice-question page also filters questions by Domain 1 through Domain 5. The two practice tests omit domain filtering.
 
 Current content snapshot:
 

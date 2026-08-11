@@ -129,6 +129,13 @@
         border-color: var(--accent-deep);
         color: var(--panel);
       }
+      button.primary.testlet-submitted,
+      button.primary.testlet-submitted:disabled {
+        background-color: var(--ok);
+        border-color: var(--ok);
+        color: #ffffff;
+        opacity: 1;
+      }
       button.secondary {
         background-color: var(--panel);
         color: var(--accent);
@@ -1013,7 +1020,7 @@
           <div class="help-disclosure-body">
             <p>Select one or more domains, choose the number of questions you want to practice, and click "Start / Next" to begin.</p>
             <p>
-              Use "Submit" to check each answer. Missed or partially correct questions are saved in the Wrong Stack, where you can retry them later. Use the stopwatch to time your full session or
+              Use "Submit" to check each answer. Missed or partially correct questions are saved in the Wrong Stack. Select "Study Wrong Stack" to create a study set from those questions. Use the stopwatch to time your full session or
               each individual question. Items are considered mastered once they reach 100%, and mastered items are then excluded from new sets.
             </p>
           </div>
@@ -1035,7 +1042,7 @@
           </div>
 
           <div class="button-row">
-            <button id="btnRetryWrong" type="button" class="secondary">Retry Wrong Stack</button>
+            <button id="btnRetryWrong" type="button" class="secondary">Study Wrong Stack</button>
             <button id="btnResetAttempts" type="button" class="secondary">Reset Attempts</button>
           </div>
         </div>
@@ -1393,6 +1400,8 @@
         clearFeedback();
 
         if (state.queue.length === 0) {
+          btnNext.disabled = false;
+          btnNext.textContent = "Start / Next";
           state.currentQuestion = null;
           state.testlet = null;
           qMeta.textContent = "";
@@ -1415,11 +1424,13 @@
         state.questionStartTs = Date.now();
         timer.questionMs = 0;
         state.testlet = null;
+        btnNext.disabled = false;
+        btnNext.textContent = "Next Question";
 
         qMeta.innerHTML = `
         <span class="pill">Type: ${labelType(q.type)}</span>
         <span class="pill">Domain: ${escapeHtml(domainDisplayLabel(getQuestionDomainValue(q)))}</span>
-        <span class="pill">Mode: ${state.mode === "wrong" ? "Retry Wrong" : "Filtered Study"}</span>
+        <span class="pill">Mode: ${state.mode === "wrong" ? "Study Wrong Stack" : "Filtered Study"}</span>
       `;
 
         qText.textContent = q.type === "ft" ? q.title || "Focused testlet" : q.prompt;
@@ -1441,6 +1452,8 @@
       function clearQuestionUI(message) {
         state.currentQuestion = null;
         state.testlet = null;
+        btnNext.disabled = false;
+        btnNext.textContent = "Start / Next";
         qMeta.textContent = "";
         qUI.innerHTML = "";
         clearFeedback();
@@ -1492,7 +1505,9 @@
           const q = getQuestionById(qid);
           const a = state.attempts[qid];
           const best = (a.bestScore * 100).toFixed(0);
-          return `• ${domainDisplayLabel(getQuestionDomainValue(q))} / ${labelType(q.type)} — best ${best}% (attempts ${a.attempts})`;
+          const questionText = String(q.type === "ft" ? q.title || "Focused testlet" : q.prompt || "Untitled question").replace(/\s+/g, " ").trim();
+          const attemptLabel = `${a.attempts} attempt${a.attempts === 1 ? "" : "s"}`;
+          return `• ${questionText}\n  ${domainDisplayLabel(getQuestionDomainValue(q))} / ${labelType(q.type)} — best ${best}% (${attemptLabel})`;
         });
 
         wrongList.textContent = lines.join("\n");
@@ -2420,6 +2435,8 @@
 
       function renderFT(q) {
         state.testlet = { qIndex: 0, subScores: new Array(q.questions.length).fill(null) };
+        btnNext.disabled = true;
+        btnNext.textContent = "Submit Testlet to Continue";
 
         const container = document.createElement("div");
         container.className = "dd-wrap";
@@ -2443,7 +2460,7 @@
 
         const btnFinish = document.createElement("button");
         btnFinish.className = "primary";
-        btnFinish.textContent = "Finish Testlet";
+        btnFinish.textContent = "Submit Testlet";
         btnFinish.disabled = true;
 
         const subArea = document.createElement("div");
@@ -2617,9 +2634,23 @@
           const scores = state.testlet.subScores;
           const avg = scores.reduce((s, v) => s + v, 0) / Math.max(1, scores.length);
           recordAttempt(q.id, avg, computeQuestionTimeMs());
-          showFeedback(avg, "Focused testlet scored as the average of its associated question scores.", avg < 1 ? "Mastery requires 100% overall." : "Testlet complete.");
+          showFeedback(
+            avg,
+            "Focused testlet scored as the average of its associated question scores.",
+            avg < 1 ? "Testlet submitted. Select “Continue to Next Question” below. Mastery requires 100% overall." : "Testlet submitted. Select “Continue to Next Question” below.",
+          );
+          container.querySelectorAll("button, input, select").forEach((control) => {
+            control.disabled = true;
+          });
+          btnFinish.textContent = "Testlet Submitted ✓";
+          btnFinish.classList.add("testlet-submitted");
+          idxPill.textContent = "Testlet submitted";
+          btnNext.disabled = false;
+          btnNext.textContent = "Continue to Next Question";
           renderSummaryPills();
           renderWrongStack();
+          feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          btnNext.focus({ preventScroll: true });
         });
 
         renderSubQuestion();

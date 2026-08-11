@@ -132,6 +132,13 @@
         border-color: var(--accent-deep);
         color: var(--panel);
       }
+      button.primary.testlet-submitted,
+      button.primary.testlet-submitted:disabled {
+        background-color: var(--ok);
+        border-color: var(--ok);
+        color: #ffffff;
+        opacity: 1;
+      }
       button.secondary {
         background-color: var(--panel);
         color: var(--accent);
@@ -943,6 +950,36 @@
         overflow-y: auto;
       }
 
+      .results-summary {
+        margin-top: 18px;
+      }
+      .results-overview {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 22px;
+      }
+      .result-stat {
+        padding: 16px;
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-sm);
+        background: var(--panel-2);
+        text-align: center;
+      }
+      .result-stat strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--accent);
+        font-family: var(--font-display);
+        font-size: 1.55rem;
+      }
+      .result-stat.wrong strong {
+        color: var(--bad);
+      }
+      .results-note {
+        margin-top: 14px;
+      }
+
       /* ---------- Footer ---------- */
 
       .site-footer {
@@ -972,6 +1009,11 @@
         }
         .page-bar h1 {
           font-size: 1.25rem;
+        }
+      }
+      @media (max-width: 600px) {
+        .results-overview {
+          grid-template-columns: 1fr;
         }
       }
 
@@ -1161,9 +1203,10 @@
           <div class="help-disclosure-body">
             <p>Choose the number of questions you want to answer, then click “Start / Next” to begin Practice Test 1.</p>
             <p>
-              Use “Submit” to check each answer. Missed or partially correct questions are saved in the Wrong Stack, where you can retry them later. Use the stopwatch to time your full session or each
+              Use “Submit” to check each answer. Missed or partially correct questions are saved in the Wrong Stack. Select “Study Wrong Stack” to create a study set from those questions. Use the stopwatch to time your full session or each
               individual question.
             </p>
+            <p>After the final question, you will see your results, including the number correct and incorrect and your overall percentage.</p>
           </div>
         </details>
       </div>
@@ -1183,7 +1226,7 @@
           </div>
 
           <div class="button-row">
-            <button id="btnRetryWrong" type="button" class="secondary">Retry Wrong Stack</button>
+            <button id="btnRetryWrong" type="button" class="secondary">Study Wrong Stack</button>
             <button id="btnResetAttempts" type="button" class="secondary">Reset Attempts</button>
           </div>
         </div>
@@ -1346,6 +1389,7 @@
         lastQuestionOrder: loadQuestionOrder(),
         optionOrders: loadOptionOrders(),
         testlet: null,
+        session: null,
       };
 
       const el = (id) => document.getElementById(id);
@@ -1383,11 +1427,14 @@
         questionCountSel.addEventListener("change", () => {
           if (state.mode === "wrong") rebuildQueueWrong();
           else rebuildQueueFiltered();
+          clearQuestionUI('Question count updated. Click "Start / Next" to begin.');
         });
 
         btnNext.addEventListener("click", () => {
-          state.mode = "filtered";
-          if (state.queue.length === 0) rebuildQueueFiltered();
+          if (!state.session || state.session.completed) {
+            state.mode = "filtered";
+            rebuildQueueFiltered();
+          }
           serveNext();
         });
 
@@ -1403,6 +1450,7 @@
           state.queue = [];
           state.currentQuestion = null;
           state.testlet = null;
+          state.session = null;
           rebuildQueueFiltered();
           clearQuestionUI("Attempt data reset. Click “Start / Next”.");
           renderSummaryPills();
@@ -1482,6 +1530,14 @@
                   subScores: Array.isArray(state.testlet.subScores) ? state.testlet.subScores.slice() : [],
                 }
               : null,
+          session: state.session
+            ? {
+                mode: state.session.mode,
+                questionIds: state.session.questionIds.slice(),
+                scores: { ...state.session.scores },
+                completed: Boolean(state.session.completed),
+              }
+            : null,
         });
       }
 
@@ -1509,8 +1565,19 @@
 
         const validIds = new Set(QUESTIONS.map((q) => q.id));
         state.queue = Array.isArray(saved.queue) ? saved.queue.filter((id) => validIds.has(id)) : [];
+        state.session = normalizeSession(saved.session, validIds);
+
+        if (state.session && state.session.completed) {
+          showResults();
+          return true;
+        }
 
         const currentQuestion = typeof saved.currentQuestionId === "string" && validIds.has(saved.currentQuestionId) ? QUESTIONS.find((q) => q.id === saved.currentQuestionId) || null : null;
+
+        if (!state.session) {
+          const questionIds = currentQuestion ? [currentQuestion.id, ...state.queue] : state.queue.slice();
+          state.session = { mode: state.mode, questionIds, scores: {}, completed: false };
+        }
 
         if (currentQuestion) {
           state.testlet = currentQuestion.type === "ft" ? normalizeTestletProgress(currentQuestion, saved.testlet) : null;
@@ -1535,6 +1602,7 @@
       function rebuildQueueFiltered() {
         const ids = getFilteredQuestions().map((q) => q.id);
         state.queue = limitQueue(ids);
+        startSession("filtered");
         updateStudySetNote(ids.length, state.queue.length, "Study set");
         pillFiltered.textContent = `In set: ${state.queue.length}`;
         renderSummaryPills();
@@ -1548,6 +1616,7 @@
           .filter((qid) => QUESTIONS.some((x) => x.id === qid));
 
         state.queue = limitQueue(wrongIds);
+        startSession("wrong");
         updateStudySetNote(wrongIds.length, state.queue.length, "Wrong stack");
         pillFiltered.textContent = `In set: ${state.queue.length}`;
         renderSummaryPills();
@@ -1559,10 +1628,12 @@
         state.currentQuestion = q;
         state.questionStartTs = Date.now();
         timer.questionMs = 0;
+        btnNext.textContent = "Next Question";
+        btnNext.disabled = false;
 
         qMeta.innerHTML = `
         <span class="pill">Type: ${labelType(q.type)}</span>
-        <span class="pill">Mode: ${state.mode === "wrong" ? "Retry Wrong" : "Practice Test"}</span>
+        <span class="pill">Mode: ${state.mode === "wrong" ? "Study Wrong Stack" : "Practice Test"}</span>
       `;
 
         if (q.type === "ft") qText.textContent = q.title || "Focused testlet";
@@ -1587,6 +1658,7 @@
         clearFeedback();
 
         if (state.queue.length === 0) {
+          btnNext.disabled = false;
           state.currentQuestion = null;
           state.testlet = null;
           qMeta.textContent = "";
@@ -1594,13 +1666,15 @@
           state.questionStartTs = null;
           timer.questionMs = 0;
           renderTimer();
-          qText.textContent =
-            state.mode === "wrong"
-              ? "Wrong stack is empty (or all wrong items are mastered under the current question-count filter)."
-              : "No remaining questions in the current question-count filter (or you mastered them all).";
+          if (state.session && state.session.questionIds.length) {
+            showResults();
+          } else {
+            qText.textContent = state.mode === "wrong" ? "The Wrong Stack is empty." : "No questions are available for this test.";
+            btnNext.textContent = "Start New Test";
+          }
           renderSummaryPills();
           renderWrongStack();
-          clearProgress();
+          saveProgress();
           return;
         }
 
@@ -1613,6 +1687,8 @@
       function clearQuestionUI(message) {
         state.currentQuestion = null;
         state.testlet = null;
+        btnNext.disabled = false;
+        btnNext.textContent = "Start / Next";
         qMeta.textContent = "";
         qUI.innerHTML = "";
         clearFeedback();
@@ -1629,7 +1705,61 @@
           lastTs: Date.now(),
         };
         state.attempts[qid] = next;
+        if (state.session && state.session.questionIds.includes(qid) && typeof state.session.scores[qid] !== "number") {
+          state.session.scores[qid] = clamp01(score01);
+        }
         saveAttempts(state.attempts);
+        saveProgress();
+      }
+
+      function normalizeSession(savedSession, validIds) {
+        if (!savedSession || !Array.isArray(savedSession.questionIds)) return null;
+        const questionIds = savedSession.questionIds.filter((id) => validIds.has(id));
+        const scores = {};
+        for (const id of questionIds) {
+          const score = savedSession.scores && savedSession.scores[id];
+          if (typeof score === "number") scores[id] = clamp01(score);
+        }
+        return {
+          mode: savedSession.mode === "wrong" ? "wrong" : "filtered",
+          questionIds,
+          scores,
+          completed: Boolean(savedSession.completed),
+        };
+      }
+
+      function startSession(mode) {
+        state.session = {
+          mode,
+          questionIds: state.queue.slice(),
+          scores: {},
+          completed: false,
+        };
+      }
+
+      function showResults() {
+        const session = state.session;
+        if (!session) return;
+        session.completed = true;
+        const rows = session.questionIds.map((id) => ({ score: typeof session.scores[id] === "number" ? session.scores[id] : 0 }));
+        const total = rows.length;
+        const correct = rows.filter((row) => row.score >= 1).length;
+        const incorrect = total - correct;
+        const percentage = total ? (rows.reduce((sum, row) => sum + row.score, 0) / total) * 100 : 0;
+        qMeta.innerHTML = `<span class="pill">${session.mode === "wrong" ? "Wrong Stack" : "Practice Test"} complete</span>`;
+        qText.textContent = "Your Results";
+        qUI.innerHTML = `
+          <div class="results-summary" role="region" aria-label="Test results">
+            <div class="results-overview">
+              <div class="result-stat"><strong>${correct}</strong>Correct</div>
+              <div class="result-stat wrong"><strong>${incorrect}</strong>Incorrect</div>
+              <div class="result-stat"><strong>${percentage.toFixed(1)}%</strong>Overall score</div>
+            </div>
+            <p class="muted results-note">Partially correct answers contribute partial credit to the percentage and are counted as incorrect in the totals.</p>
+          </div>`;
+        clearFeedback();
+        btnNext.textContent = "Start New Test";
+        saveProgress();
       }
 
       function computeQuestionTimeMs() {
@@ -1664,7 +1794,9 @@
           const q = QUESTIONS.find((x) => x.id === qid);
           const a = state.attempts[qid];
           const best = (a.bestScore * 100).toFixed(0);
-          return `• ${labelType(q.type)} — best ${best}% (attempts ${a.attempts})`;
+          const questionText = String(q.type === "ft" ? q.title || "Focused testlet" : q.prompt || "Untitled question").replace(/\s+/g, " ").trim();
+          const attemptLabel = `${a.attempts} attempt${a.attempts === 1 ? "" : "s"}`;
+          return `• ${questionText}\n  ${labelType(q.type)} — best ${best}% (${attemptLabel})`;
         });
 
         wrongList.textContent = lines.join("\n");
@@ -2758,6 +2890,8 @@
 
       function renderFT(q) {
         state.testlet = state.testlet && q.id === state.currentQuestion?.id ? state.testlet : { qIndex: 0, subScores: new Array(q.questions.length).fill(null) };
+        btnNext.disabled = true;
+        btnNext.textContent = "Submit Testlet to Continue";
 
         const container = document.createElement("div");
         container.className = "dd-wrap";
@@ -2781,7 +2915,7 @@
 
         const btnFinish = document.createElement("button");
         btnFinish.className = "primary";
-        btnFinish.textContent = "Finish Testlet";
+        btnFinish.textContent = "Submit Testlet";
         btnFinish.disabled = true;
 
         const subArea = document.createElement("div");
@@ -2980,10 +3114,24 @@
           const avg = scores.reduce((s, v) => s + v, 0) / Math.max(1, scores.length);
           recordAttempt(q.id, avg, computeQuestionTimeMs());
           state.testlet = null;
-          showFeedback(avg, "Focused testlet scored as the average of its associated question scores.", avg < 1 ? "Mastery requires 100% overall." : "Testlet complete.");
+          showFeedback(
+            avg,
+            "Focused testlet scored as the average of its associated question scores.",
+            avg < 1 ? "Testlet submitted. Select “Continue to Next Question” below. Mastery requires 100% overall." : "Testlet submitted. Select “Continue to Next Question” below.",
+          );
+          container.querySelectorAll("button, input, select").forEach((control) => {
+            control.disabled = true;
+          });
+          btnFinish.textContent = "Testlet Submitted ✓";
+          btnFinish.classList.add("testlet-submitted");
+          idxPill.textContent = "Testlet submitted";
+          btnNext.disabled = false;
+          btnNext.textContent = "Continue to Next Question";
           renderSummaryPills();
           renderWrongStack();
           saveProgress();
+          feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          btnNext.focus({ preventScroll: true });
         });
 
         renderSubQuestion();
